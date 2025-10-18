@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Квіз для визначення напрямку допомоги</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .progress-bar {
+            background: #f0f0f0;
+            height: 8px;
+            position: relative;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .question {
+            display: none;
+        }
+        
+        .question.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question h2 {
+            color: #333;
+            font-size: 22px;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+        
+        .question-number {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .option:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+        
+        .option input[type="radio"] {
+            display: none;
+        }
+        
+        .option.selected {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-color: #667eea;
+        }
+        
+        .option label {
+            cursor: pointer;
+            display: block;
+            font-size: 16px;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #e9ecef;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .result {
+            display: none;
+            text-align: center;
+        }
+        
+        .result.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        .result-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        
+        .result h2 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+        
+        .result h3 {
+            color: #333;
+            font-size: 22px;
+            margin: 25px 0 15px;
+        }
+        
+        .result p {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .result-details {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+            text-align: left;
+        }
+        
+        .contact-info {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .contact-info strong {
+            color: #667eea;
+            font-size: 18px;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 22px;
+            }
+            
+            .content {
+                padding: 25px;
+            }
+            
+            .question h2 {
+                font-size: 18px;
+            }
+            
+            .navigation {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤝 Визначення напрямку допомоги</h1>
+            <p>Відповідайте чесно, щоб ми могли підібрати найкращий вид підтримки для вас</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+        
+        <div class="content">
+            <div id="quizContent"></div>
+            <div id="resultContent" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Чи існує зараз загроза для вашого життя або здоров'я?",
+                options: [
+                    { text: "Так, існує безпосередня загроза (обстріли, насильство, небезпека)", scores: { crisis: 5, case: 1, c4p: 2, psych: 1, legal: 0 } },
+                    { text: "Ні, але ситуація дуже нестабільна і може погіршитись", scores: { crisis: 3, case: 2, c4p: 2, psych: 2, legal: 0 } },
+                    { text: "Ні, фізичної загрози немає, але є інші серйозні проблеми", scores: { crisis: 0, case: 3, c4p: 1, psych: 2, legal: 1 } },
+                    { text: "Ні, ситуація відносно стабільна", scores: { crisis: 0, case: 1, c4p: 0, psych: 1, legal: 2 } }
+                ]
+            },
+            {
+                question: "Як би ви описали свій психологічний стан?",
+                options: [
+                    { text: "Гостра криза: панічні атаки, суїцидальні думки, не можу впоратись", scores: { crisis: 5, case: 1, c4p: 0, psych: 5, legal: 0 } },
+                    { text: "Сильна тривога, депресія, постійний стрес, але тримаюсь", scores: { crisis: 2, case: 2, c4p: 0, psych: 4, legal: 0 } },
+                    { text: "Періодичні труднощі з настроєм, але загалом справляюсь", scores: { crisis: 0, case: 2, c4p: 0, psych: 3, legal: 0 } },
+                    { text: "Відносно стабільний стан", scores: { crisis: 0, case: 1, c4p: 1, psych: 1, legal: 1 } }
+                ]
+            },
+            {
+                question: "Як давно тривають ваші проблеми?",
+                options: [
+                    { text: "Це сталося щойно (менше тижня)", scores: { crisis: 5, case: 0, c4p: 2, psych: 2, legal: 1 } },
+                    { text: "1-4 тижні", scores: { crisis: 3, case: 2, c4p: 2, psych: 2, legal: 2 } },
+                    { text: "1-3 місяці", scores: { crisis: 1, case: 4, c4p: 2, psych: 3, legal: 2 } },
+                    { text: "Більше 3 місяців, ситуація хронічна", scores: { crisis: 0, case: 5, c4p: 1, psych: 3, legal: 3 } }
+                ]
+            },
+            {
+                question: "Чи можете ви зараз забезпечити свої базові потреби?",
+                options: [
+                    { text: "Ні, немає їжі, житла, ліків, критична ситуація", scores: { crisis: 5, case: 3, c4p: 4, psych: 1, legal: 0 } },
+                    { text: "Частково можу, але з великими труднощами", scores: { crisis: 2, case: 4, c4p: 3, psych: 1, legal: 1 } },
+                    { text: "В основному можу, але потрібна допомога", scores: { crisis: 0, case: 3, c4p: 2, psych: 2, legal: 2 } },
+                    { text: "Так, базові потреби забезпечені", scores: { crisis: 0, case: 1, c4p: 0, psych: 2, legal: 3 } }
+                ]
+            },
+            {
+                question: "Скільки різних проблем вам потрібно вирішити?",
+                options: [
+                    { text: "Одна конкретна термінова проблема", scores: { crisis: 3, case: 1, c4p: 4, psych: 2, legal: 3 } },
+                    { text: "2-3 пов'язані між собою проблеми", scores: { crisis: 2, case: 3, c4p: 2, psych: 2, legal: 2 } },
+                    { text: "Багато проблем у різних сферах життя", scores: { crisis: 1, case: 5, c4p: 1, psych: 3, legal: 2 } },
+                    { text: "Комплексна ситуація, потребую довгострокової підтримки", scores: { crisis: 0, case: 5, c4p: 0, psych: 3, legal: 3 } }
+                ]
+            },
+            {
+                question: "Які з наведених проблем є найактуальнішими для вас? (оберіть найближче)",
+                options: [
+                    { text: "Відновлення документів, реєстрація ВПО, юридичні питання", scores: { crisis: 0, case: 2, c4p: 3, psych: 0, legal: 5 } },
+                    { text: "Психологічна травма, страх, тривога, депресія", scores: { crisis: 2, case: 2, c4p: 0, psych: 5, legal: 0 } },
+                    { text: "Немає грошей на оренду, їжу, ліки, евакуацію", scores: { crisis: 3, case: 3, c4p: 5, psych: 1, legal: 0 } },
+                    { text: "Потрібна комплексна допомога у багатьох сферах", scores: { crisis: 1, case: 5, c4p: 2, psych: 2, legal: 2 } }
+                ]
+            },
+            {
+                question: "Чи маєте ви підтримку від родини, друзів або громади?",
+                options: [
+                    { text: "Ні, я повністю сам/сама, немає на кого покластись", scores: { crisis: 3, case: 4, c4p: 2, psych: 3, legal: 1 } },
+                    { text: "Мінімальна підтримка, але недостатня", scores: { crisis: 2, case: 3, c4p: 2, psych: 2, legal: 2 } },
+                    { text: "Є підтримка, але потрібна додаткова професійна допомога", scores: { crisis: 1, case: 2, c4p: 1, psych: 3, legal: 2 } },
+                    { text: "Є гарна підтримка, але потрібна конкретна послуга", scores: { crisis: 0, case: 1, c4p: 2, psych: 2, legal: 3 } }
+                ]
+            },
+            {
+                question: "Що для вас найважливіше прямо зараз?",
+                options: [
+                    { text: "Термінова допомога сьогодні/завтра (житло, безпека, їжа)", scores: { crisis: 5, case: 1, c4p: 4, psych: 1, legal: 0 } },
+                    { text: "Емоційна підтримка та допомога у подоланні психологічних проблем", scores: { crisis: 1, case: 2, c4p: 0, psych: 5, legal: 0 } },
+                    { text: "Грошова допомога для вирішення конкретної проблеми", scores: { crisis: 2, case: 2, c4p: 5, psych: 0, legal: 1 } },
+                    { text: "Юридична консультація та допомога з документами", scores: { crisis: 0, case: 2, c4p: 1, psych: 0, legal: 5 } },
+                    { text: "Комплексний супровід та план виходу з ситуації", scores: { crisis: 0, case: 5, c4p: 1, psych: 2, legal: 2 } }
+                ]
+            }
+        ];
+
+        const directions = {
+            crisis: {
+                name: "Кризове втручання",
+                icon: "🚨",
+                description: "Вам потрібна термінова допомога. Ваша ситуація потребує швидкого реагування.",
+                details: "Кризове втручання — це термінова допомога (1-10 днів) для осіб у гострій кризовій ситуації. Ми допоможемо стабілізувати ситуацію, забезпечити безпеку та базові потреби.",
+                actions: "Зв'яжіться з нами НЕГАЙНО за телефоном гарячої лінії або прийдіть до офісу. Ми працюємо 24/7 для екстрених випадків."
+            },
+            case: {
+                name: "Кейс-менеджмент",
+                icon: "📋",
+                description: "Вам потрібен комплексний супровід та довгострокова підтримка.",
+                details: "Кейс-менеджмент — це індивідуальний супровід (2 тижні - 6 місяців) для подолання складних життєвих обставин. Разом з вами ми розробимо план дій, залучимо необхідні служби та допоможемо стати самостійнішими.",
+                actions: "Зареєструйтеся на прийом до кейс-менеджера. Це може зайняти 1-3 дні. Підготуйте документи (паспорт, довідка ВПО, якщо є)."
+            },
+            c4p: {
+                name: "Гроші для захисту",
+                icon: "💰",
+                description: "Вам потрібна фінансова допомога для вирішення конкретної проблеми захисту.",
+                details: "Програма 'Гроші для захисту' надає одноразову фінансову допомогу (до 8000 грн) для усунення ризиків у сфері захисту: оплата житла, відновлення документів, доступ до медичних послуг, евакуація.",
+                actions: "Зверніться до фахівця для оцінки вашої ситуації. Рішення приймається протягом 2-3 днів після подання документів."
+            },
+            psych: {
+                name: "Психологічна підтримка",
+                icon: "🧠",
+                description: "Вам потрібна психологічна допомога для подолання емоційних труднощів.",
+                details: "Психологічна підтримка включає індивідуальні консультації, роботу з травмою, тривогою, депресією та адаптацією. Наші психологи допоможуть вам відновити емоційний баланс.",
+                actions: "Запишіться на консультацію до психолога. Перша зустріч може відбутися протягом 1-2 днів. Всі консультації конфіденційні."
+            },
+            legal: {
+                name: "Юридична допомога",
+                icon: "⚖️",
+                description: "Вам потрібна юридична консультація або допомога з документами.",
+                details: "Юридична допомога включає консультації з правових питань, допомогу у відновленні документів, реєстрації ВПО, житлових та майнових питань, оформленні соціальних виплат.",
+                actions: "Запишіться на прийом до юриста. Підготуйте всі наявні документи, що стосуються вашої ситуації."
+            }
+        };
+
+        let currentQuestion = 0;
+        let answers = [];
+        let scores = {
+            crisis: 0,
+            case: 0,
+            c4p: 0,
+            psych: 0,
+            legal: 0
+        };
+
+        function initQuiz() {
+            showQuestion(0);
+        }
+
+        function showQuestion(index) {
+            const quizContent = document.getElementById('quizContent');
+            const question = quizData[index];
+            
+            let html = `
+                <div class="question active">
+                    <span class="question-number">Питання ${index + 1} з ${quizData.length}</span>
+                    <h2>${question.question}</h2>
+                    <div class="options">
+            `;
+            
+            question.options.forEach((option, i) => {
+                const isSelected = answers[index] === i ? 'selected' : '';
+                html += `
+                    <div class="option ${isSelected}" onclick="selectOption(${index}, ${i})">
+                        <input type="radio" name="q${index}" id="q${index}_${i}" value="${i}" ${answers[index] === i ? 'checked' : ''}>
+                        <label for="q${index}_${i}">${option.text}</label>
+                    </div>
+                `;
+            });
+            
+            html += `
+                    </div>
+                    <div class="navigation">
+                        ${index > 0 ? '<button class="btn btn-secondary" onclick="prevQuestion()">← Назад</button>' : '<div></div>'}
+                        <button class="btn btn-primary" onclick="nextQuestion()" ${answers[index] === undefined ? 'disabled' : ''}>
+                            ${index < quizData.length - 1 ? 'Далі →' : 'Показати результат'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            quizContent.innerHTML = html;
+            updateProgress();
+        }
+
+        function selectOption(questionIndex, optionIndex) {
+            answers[questionIndex] = optionIndex;
+            showQuestion(questionIndex);
+        }
+
+        function nextQuestion() {
+            if (answers[currentQuestion] === undefined) return;
+            
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            } else {
+                calculateResult();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function calculateResult() {
+            // Calculate scores
+            answers.forEach((answerIndex, questionIndex) => {
+                const selectedOption = quizData[questionIndex].options[answerIndex];
+                Object.keys(selectedOption.scores).forEach(direction => {
+                    scores[direction] += selectedOption.scores[direction];
+                });
+            });
+
+            // Find the highest score
+            let maxScore = 0;
+            let recommendedDirection = '';
+            Object.keys(scores).forEach(direction => {
+                if (scores[direction] > maxScore) {
+                    maxScore = scores[direction];
+                    recommendedDirection = direction;
+                }
+            });
+
+            showResult(recommendedDirection);
+        }
+
+        function showResult(direction) {
+            const result = directions[direction];
+            const resultContent = document.getElementById('resultContent');
+            const quizContent = document.getElementById('quizContent');
+            
+            quizContent.style.display = 'none';
+            
+            let html = `
+                <div class="result-icon">${result.icon}</div>
+                <h2>Рекомендований напрямок:</h2>
+                <h3>${result.name}</h3>
+                <p><strong>${result.description}</strong></p>
+                
+                <div class="result-details">
+                    <h3>Що це означає?</h3>
+                    <p>${result.details}</p>
+                    
+                    <h3 style="margin-top: 20px;">Наступні кроки:</h3>
+                    <p>${result.actions}</p>
+                </div>
+                
+                <div class="contact-info">
+                    <strong>📞 Контактна інформація:</strong>
+                    <p>Гаряча лінія: 0-800-332-858 (безкоштовно)<br>
+                    Графік роботи: ПН-СБ 9:00-19:00<br>
+                    Email: info@caritas.ua</p>
+                </div>
+                
+                <button class="btn btn-primary" onclick="location.reload()" style="margin-top: 20px; width: 100%;">
+                    Пройти тест знову
+                </button>
+            `;
+            
+            resultContent.innerHTML = html;
+            resultContent.classList.add('active');
+        }
+
+        // Initialize quiz on page load
+        initQuiz();
+    </script>
+</body>
+</html>
